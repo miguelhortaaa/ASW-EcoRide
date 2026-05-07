@@ -1,0 +1,57 @@
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: #f7f7f7;
+    color: #333;
+}
+.navbar-custom {
+    background-color: #2E8B57;
+}
+.navbar-custom .navbar-brand img {
+    height: 50px;
+}
+.navbar-custom .auth-buttons a {
+    color: white;
+    margin-left: 20px;
+}
+.navbar-custom .auth-buttons a:hover {
+    text-decoration: underline;
+}
+h1, h2 {
+    color: #2E8B57;
+}
+.btn-primary {
+    background-color: #2E8B57;
+    border-color: #2E8B57;
+}
+.btn-primary:hover {
+    background-color: #228B22;
+    border-color: #228B22;
+}
+.travel-selection, .advantages, .reviews, .contact {
+    background-color: white;
+    padding: 30px;
+    margin-top: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+.advantages, .reviews {
+    margin-top: 40px;
+}
+.card {
+    border: none;
+    margin-top: 20px;
+}
+.card-body {
+    background-color: #f4f4f4;
+    text-align: center;
+    border-radius: 8px;
+    padding: 15px;
+}
+.card-title {
+    color: #2E8B57;
+    font-size: 1.25rem;
+}
+.contact form {
+    display: grid;
+    gap: 15px;
+}

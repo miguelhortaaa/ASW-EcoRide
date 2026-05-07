@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoRide FCUL - Lista de Viagens</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .header {
+            background-color: #003366;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo {
+            width: 80px;
+            height: 80px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #003366;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .group-info {
+            text-align: center;
+            flex-grow: 1;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .form-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        input[type="number"], input[type="text"] {
+            width: 200px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        .info-box {
+            background-color: #e7f3ff;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .results-section {
+            margin-top: 30px;
+        }
+        
+        #results {
+            background-color: white;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            min-height: 100px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <img src="imagens/fcul_logo.png" alt="Fcul Logo" style="height: 80px;">
+        </div>
+        <div class="group-info">
+            <h1>EcoRide FCUL Integration</h1>
+            <h2>Grupo Nº: 16</h2>
+            <p>Serviço de Viagens Partilhadas para a Faculdade de Ciências</p>
+        </div>
+        <div class="logo">
+            <img src="imagens/fcul_logo.png" alt="Fcul Logo" style="height: 80px;">
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="info-box">
+            <strong>Sobre este serviço:</strong> Este sistema permite consultar viagens partilhadas que têm origem ou destino na Faculdade de Ciências da ULisboa (FCUL). 
+            Introduza as coordenadas da FCUL para encontrar viagens disponíveis.
+        </div>
+
+        <div class="form-section">
+            <h3>Consultar Viagens FCUL</h3>
+            <form id="viagensForm">
+                <div class="form-group">
+                    <label for="latitude">Latitude FCUL:</label>
+                    <input type="number" id="latitude" name="latitude" step="0.000001" value="38.750663" required>
+                    <small>(Coordenada padrão da FCUL)</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="longitude">Longitude FCUL:</label>
+                    <input type="number" id="longitude" name="longitude" step="0.000001" value="-9.158335" required>
+                    <small>(Coordenada padrão da FCUL)</small>
+                </div>
+                
+                <button type="submit">Consultar Viagens</button>
+            </form>
+        </div>
+
+        <div class="results-section">
+            <h3>Resultados da Consulta</h3>
+            <div id="results">
+                <p class="loading">Introduza as coordenadas e clique em "Consultar Viagens" para ver os resultados.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('viagensForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const latitude = document.getElementById('latitude').value;
+            const longitude = document.getElementById('longitude').value;
+            const resultsDiv = document.getElementById('results');
+            
+            // Show loading message
+            resultsDiv.innerHTML = '<p class="loading">A consultar viagens... Por favor aguarde.</p>';
+            
+            // Create form data to send to the SOAP client
+            const formData = new FormData();
+            formData.append('latitude', latitude);
+            formData.append('longitude', longitude);
+            
+            // Send request to the SOAP client PHP script
+            fetch('ListaViagens_client.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.text())
+            .then(data => {
+                resultsDiv.innerHTML = data;
+            })
+            .catch(error => {
+                resultsDiv.innerHTML = '<p style="color: red;">Erro ao consultar viagens: ' + error + '</p>';
+            });
+        });
+    </script>
+</body>
+</html>
